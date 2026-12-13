@@ -32,7 +32,7 @@ kameranın verdiği pikseller. Amaç: aşırı işlenmemiş kare, gerçek renk, 
 iOS tarafı Xcode ister, burada (Android/Termux) derlenmez. Android çekirdeği her yerde derlenir:
 
 ```sh
-clang++ -std=c++17 -O2 -pthread test.cpp phoneepp.cpp
+clang++ -std=c++17 -O2 -pthread test/test_phoneepp.cpp phoneepp.cpp -o /tmp/test_phoneepp
 ```
 
 ## Durum
