@@ -10,8 +10,8 @@ Proje durumu ve kalıcı kararlar. Her mesajda otomatik okunur (`CLAUDE.md` içe
 ## Kararlar
 - Proje: Vcam, `applicationId` `com.vcam.app`. Kaynak paketi (`namespace`) şimdilik `app.grapheneos.camera` kalır.
 - GrapheneOS gizlilik ilkeleri kullanıcı tarafından kaldırıldı.
-- Repo: `https://github.com/serdarkavri/VCam` (public fork, dal `main`). Push, Actions ve Releases kullanıcı tarafından yetkilendirildi.
-- Sürümler kendi keystore'umuzla imzalanır. Keystore repoya girmez, GitHub Secrets'ta durur. Yedeği kullanıcıdadır; kaybolursa güncelleme yayınlanamaz.
+- Repo: `https://github.com/vcamengine/VCam` (public, dal `main`, 2026-12-13). Eski `serdarkavri/VCam` `old` remote olarak duruyor. Push, Actions ve Releases kullanıcı tarafından yetkilendirildi; soru sorulmadan otomatik yapılır.
+- Sürümler kendi keystore'umuzla imzalanır. Keystore repoya girmez, GitHub Secrets'ta durur. Yedeği kullanıcıdadır; kaybolursa güncelleme yayınlanamaz. Yeni repo anahtarı 2026-12-13'te üretildi: `/storage/emulated/0/Download/VCam-signing/` (`vcam.p12`, `vcam-password.txt`, `vcam-key.pem`, `vcam-cert.pem`); eski kurulumların üstüne güncelleme olmaz, temiz kurulum gerekir.
 - Her değişiklik `CHANGELOG.md`'ye yazılır, Release notları oradan gelir.
 
 ## Cihaz bulguları (S25 Ultra SM-S938B, Android 17 / API 37, kullanıcı logu)
