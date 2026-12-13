@@ -9,8 +9,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Samsung libraries test in the settings (util/SamsungLibProbe.kt). samengine2.cpp finishes
 # Gece/PhotoFoto photos (com.vcam.photon.SamEngine2, PhotonEngine.beforeEncode).
 add_library(vcamstack SHARED vstack.cpp vstack_jni.cpp samsung_probe.cpp
-        samengine2.cpp samengine2_jni.cpp)
+        samengine2.cpp samengine2_jni.cpp
+        ../../../../engine/phoneepp/phoneepp.cpp
+        ../../../../engine/phoneepp/android/phoneepp_jni.cpp)
 find_package(Threads REQUIRED)
+target_include_directories(vcamstack PRIVATE ../../../../engine/phoneepp)
 target_compile_options(vcamstack PRIVATE -O3 -Wall -Wextra -fvisibility=hidden)
 target_link_libraries(vcamstack PRIVATE log dl Threads::Threads)
 target_link_options(vcamstack PRIVATE -Wl,--gc-sections)

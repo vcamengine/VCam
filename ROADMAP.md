@@ -97,5 +97,12 @@ Samsung Kamera'nın çoklu kare, AI ISP, yerel ton ve süper çözünürlük kü
 - [x] 13.1 Fizibilite: HAL `dynamicShotCondition`'ı Vcam'e veriyor (ölçüldü). "Samsung libraries test" (v1.29.0) S25 Ultra'da: 13 kütüphanenin hepsi yüklendi, motor nesneleri kuruldu ve bırakıldı, çökme yok
 - [ ] 13.2 Kapı açıksa: `secLocalTMWrapper` (yerel ton) Photon çıktısına; sonra AI ISP / çoklu kare
 
+## Faz 14: PhoneE++ (kullanıcı isteği 2026-12-13, "hiçbir engineyi taban almadan sıfırdan")
+Kendi başına duran motor: `engine/phoneepp/` (C++17 çekirdek + Android JNI + iOS AVFoundation/Metal köprüleri). Photon/OpenCV/Halide yok; 3 aşama: yakalama, kilitli bellek köprüsü, işlem.
+- [x] 14.1 Çekirdek: `phoneepp.cpp`. Hizalama (luma piramidi 1/8-1/1, SAD), 1-8 kareyi 2.5σ aykırı değer atarak birleştirme, bitirme (4x guided filter taban/detay, gama + 0.78 knee, sınırlı detay kazancı, karanlıkta kroma, YCbCr cilt koruması). Android JNI `app/src/main/cpp` içindeki `libvcamstack`'e eklendi, Java `com.vcam.phoneepp.PhoneEpp`. Sentetik test: 640x480 hizalama ±0, birleştirme 23 ms, bitirme 13 ms; 12 MP 3 kare: birleştirme 814 ms, bitirme 121 ms (Termux, CPU)
+- [ ] 14.2 Vcam'e bağlama: Gece/PhotoFoto'ya alternatif "PhoneE++" modu ya da Vizör modunun çekirdeği; ayar anahtarı, EXIF, JPEG/DNG çıkışı
+- [ ] 14.3 iOS: `engine/phoneepp/ios/` (AVFoundation yakalama, CVPixelBuffer köprüsü, Metal önizleme tonu). macOS/Xcode ister; burada derlenmedi
+- [ ] 14.4 NEON/GPU: birleştirme ve bitirme için intrinsics; Metal ile birleştirme
+
 ## Faz 9 ve 10: Vcam Engine ve VCam Engine+ (iptal, v1.16.0'da kaldırıldı)
 Cihazdaki fotoğraflarda başarısız bulundu (kullanıcı kararı 2026-12-10). Kod git geçmişinde: v1.15.0 etiketi.
