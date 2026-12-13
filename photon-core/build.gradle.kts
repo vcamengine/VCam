@@ -273,7 +273,7 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation("com.github.bumptech.glide:glide:5.0.5")
-    annotationProcessor("com.github.bumptech.glide:compiler:5.0.5")
+    annotationProcessor("com.github.bumptech.glide:compiler:5.0.10")
     implementation("commons-io:commons-io:20030203.000550")
     implementation("com.google.code.gson:gson:2.13.2")
     implementation("androidx.navigation:navigation-fragment-ktx:2.9.7")
