@@ -219,7 +219,7 @@ class ImageSaver(
 
         // PhoneE++ finishes the camera's own JPEG; a photo another engine rendered has its own
         // pipeline already, and Ultra HDR's gain map would not survive a re-encode
-        if (!isUltraHdr && !shouldUseExifOrientation && imageCapturer.camConfig.phoneEpp) {
+        if (!isUltraHdr && !shouldUseExifOrientation && imageCapturer.camConfig.phoneEppEnabled) {
             PhoneEppProcessor.finish(origJpegBytes!!, jpegQuality)?.let { result ->
                 origJpegBytes = result.jpeg
                 descriptionNote = result.note

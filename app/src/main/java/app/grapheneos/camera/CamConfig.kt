@@ -1013,6 +1013,13 @@ class CamConfig(private val mActivity: MainActivity) {
             mActivity.settingsDialog.phoneEppToggle.isChecked = value
         }
 
+    // The saved value, safe to read off the main thread (the save worker asks for it)
+    val phoneEppEnabled: Boolean
+        get() = commonPref.getBoolean(
+            SettingValues.Key.PHONE_EPP,
+            SettingValues.Default.PHONE_EPP
+        )
+
     // Night and PhotoFoto keep the camera open in a Camera2 session of Vcam's own: see BurstSession
     var persistentSession = SettingValues.Default.PERSISTENT_SESSION
         private set
