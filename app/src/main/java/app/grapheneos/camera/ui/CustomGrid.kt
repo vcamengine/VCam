@@ -26,7 +26,7 @@ class CustomGrid @JvmOverloads constructor(
         paint.isAntiAlias = true
         paint.strokeWidth = 1f
         paint.style = Paint.Style.STROKE
-        paint.color = Color.argb(255, 255, 255, 255)
+        paint.color = Color.argb(82, 255, 255, 255)
     }
 
     override fun onDraw(canvas: Canvas) {

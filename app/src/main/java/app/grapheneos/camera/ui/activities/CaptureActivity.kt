@@ -184,6 +184,8 @@ open class CaptureActivity : MainActivity() {
         mainOverlay.visibility = View.VISIBLE
 
         settingsIcon.visibility = View.INVISIBLE
+        proButton.visibility = View.INVISIBLE
+        closeFloatingCards()
 
         flipCameraContent.visibility = View.INVISIBLE
         retakeIcon.visibility = View.VISIBLE
@@ -198,6 +200,7 @@ open class CaptureActivity : MainActivity() {
         camConfig.startCamera(true)
 
         settingsIcon.visibility = View.VISIBLE
+        proButton.visibility = View.VISIBLE
 
         flipCameraContent.visibility = View.VISIBLE
         retakeIcon.visibility = View.INVISIBLE

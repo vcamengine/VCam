@@ -104,5 +104,11 @@ Kendi başına duran motor: `engine/phoneepp/` (C++17 çekirdek + Android JNI + 
 - [ ] 14.3 iOS: `engine/phoneepp/ios/` (AVFoundation yakalama, CVPixelBuffer köprüsü, Metal önizleme tonu). macOS/Xcode ister; burada derlenmedi
 - [ ] 14.4 NEON/GPU: birleştirme ve bitirme için intrinsics; Metal ile birleştirme
 
+## Faz 15: Material 3 Expressive arayüz (kullanıcı isteği 2026-12-13)
+Prototip: proje kökündeki "Google Pixel Camera UI.html" (commit'lenmez). Mevcut view ID'leri korunur, işlev kaybı olmaz.
+- [~] 15.1 Tema `Theme.Material3Expressive.*`, kamera ekranı prototip düzeninde: üst bar (oran rozeti, ipuçları), lens hapı, foto/video seçici, Pro paneli (pozlama + beyaz dengesi), mod ipucu, yeni deklanşör/galeri/çevirme düğmeleri (v1.33.0, cihaz testi bekliyor)
+- [ ] 15.2 Ayar paneli ve More settings sayfası Expressive bileşenlerine (hızlı ayarlar 2x2 kart, Spinner yerine bağlı düğme grupları)
+- [ ] 15.3 Galeri ve video oynatıcı Expressive araç çubukları
+
 ## Faz 9 ve 10: Vcam Engine ve VCam Engine+ (iptal, v1.16.0'da kaldırıldı)
 Cihazdaki fotoğraflarda başarısız bulundu (kullanıcı kararı 2026-12-10). Kod git geçmişinde: v1.15.0 etiketi.

@@ -2,6 +2,21 @@
 
 Vcam is a fork of GrapheneOS Camera (upstream version 95). Newest entry on top.
 
+## v1.33.0
+
+Kamera ekranı Material 3 Expressive tasarım diline geçti (prototip: proje kökündeki "Google Pixel Camera UI.html" düzeni).
+
+- Tema: tüm ekranlar `Theme.Material3Expressive.*` (Material 1.14.0). Dinamik renk açık kalır; vizörün nötr renkleri (siyah zemin, #242528 butonlar, beyaz deklanşör) sabit.
+- Üst bar: en-boy oranı rozeti (4:3/16:9, ayar panelindeki düğmeyle aynı kurallar) ve ipuçları kartı. Vizör üst barın altından başlar.
+- Alt düzen prototipteki gibi üç sıra: galeri (köşeli kare küçük resim) | deklanşör | kamera çevirme (köşeli kare), mod şeridi, sonra ayarlar | foto/video seçici | Pro. Ayarlar düğmesi üstten alt sola taşındı.
+- Deklanşör: 78dp halka + 64dp beyaz yüz; Gece modunda yüzde hilal. Video modunda kırmızı yüz, kayıtta küçük yuvarlak kareye dönüşür (köşe + iç boşluk animasyonu).
+- Lens hapı: vizörün altında .6 / 1 / 2 / 3 / 5 / 10 düğmeleri (Expressive bağlı toggle grubu, seçilen beyaz hap olur, canlı oranı gösterir). Kameranın ulaşabildiği oranlar görünür; parmakla zoom yapınca seçim kendini günceller. 16:9'da deklanşör sırasının üstünde kalır.
+- Foto/video seçici: Expressive toggle grubu; mod şeridiyle iki yönlü eşli (CAMERA ↔ VIDEO).
+- Pro paneli: pozlama telafisi (Expressive Slider, EV değeri) ve beyaz dengesi (Auto/Day/Cloudy/Fluor./Tungsten bağlı düğmeler); ayar panelindeki beyaz dengesi seçicisiyle aynı yoldan uygulanır. Sıfırla düğmesi.
+- Mod ipucu hapı (Gece, PhotoFoto, Vizör, Portre, HDR, QR, ön/arka kamera), üstte kayıt süresi hapı (kırmızı nokta), yeni odak halkası (merkez noktalı, yaylı açılış), daha soluk ızgara çizgileri, ayar paneli Expressive yüzey renginde ve 26dp köşeli, galeri yüklenirken `LoadingIndicator`.
+- Prototipte olup gerçek karşılığı olmayanlar eklenmedi: Kamera Koçu, Add Me, Panorama, Time Lapse, web kamerası anahtarı, kontrast kaydırıcısı, gizlilik noktası (Android kendi gösteriyor).
+- Cihazda doğrulanmadı.
+
 ## v1.32.0
 
 PhoneE++ uygulamada aktif: kendi yazdığımız görüntü işleme motoru artık fotoğrafları bitiriyor.

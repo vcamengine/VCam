@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night shutter: the shutter face with a crescent moon -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/camera_shutter"/>
+    <item
+        android:drawable="@drawable/night_moon"
+        android:gravity="center"
+        android:width="26dp"
+        android:height="26dp"/>
+</layer-list>

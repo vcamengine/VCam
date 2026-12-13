@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:innerRadiusRatio="2.5"
-    android:shape="ring"
-    android:thickness="1dp"
-    android:useLevel="false">
-
-    <solid android:color="#fff"/>
-
-</shape>
+<!-- Tap-to-focus reticle: thin ring with a centre dot -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <stroke
+                android:width="1.8dp"
+                android:color="#F2FFFFFF"/>
+        </shape>
+    </item>
+    <item
+        android:gravity="center"
+        android:width="5dp"
+        android:height="5dp">
+        <shape android:shape="oval">
+            <solid android:color="@android:color/white"/>
+        </shape>
+    </item>
+</layer-list>

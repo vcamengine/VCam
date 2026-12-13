@@ -447,8 +447,12 @@ class VideoCapturer(private val mActivity: MainActivity) {
         }
     }
 
-    private val dp16 = 16 * mActivity.resources.displayMetrics.density
-    private val dp8 = 8 * mActivity.resources.displayMetrics.density
+    // Record button: a round face that morphs into a small rounded square while recording
+    private val density = mActivity.resources.displayMetrics.density
+    private val idleRadius = 32 * density
+    private val recordingRadius = 8 * density
+    private val idlePadding = 7 * density
+    private val recordingPadding = 21 * density
 
     // Skinned devices wrap the capture button shape in selectors and layer-lists
     private fun findGradientDrawable(drawable: Drawable?): GradientDrawable? {
@@ -464,13 +468,18 @@ class VideoCapturer(private val mActivity: MainActivity) {
     }
 
     // If no shape can be dug out, skip the cosmetic animation rather than crash
-    private fun animateCaptureButtonCorners(from: Float, to: Float) {
+    private fun animateCaptureButtonCorners(recording: Boolean) {
         val gd = findGradientDrawable(mActivity.captureButton.drawable) ?: return
+        val button = mActivity.captureButton
 
-        val animator = ValueAnimator.ofFloat(from, to)
+        val animator = ValueAnimator.ofFloat(0f, 1f)
         animator.setDuration(300)
             .addUpdateListener { animation ->
-                gd.cornerRadius = animation.animatedValue as Float
+                val t = animation.animatedValue as Float
+                val f = if (recording) t else 1f - t
+                gd.cornerRadius = idleRadius + (recordingRadius - idleRadius) * f
+                val pad = (idlePadding + (recordingPadding - idlePadding) * f).toInt()
+                button.setPadding(pad, pad, pad, pad)
             }
         animator.start()
     }
@@ -494,7 +503,7 @@ class VideoCapturer(private val mActivity: MainActivity) {
         // TODO: Uncomment this once the main indicator UI gets implemented
         // mActivity.micOffIcon.visibility = View.GONE
 
-        animateCaptureButtonCorners(dp16, dp8)
+        animateCaptureButtonCorners(recording = true)
 
         // The user may have paused before the recording actually started.
         if (isPaused) {
@@ -525,7 +534,7 @@ class VideoCapturer(private val mActivity: MainActivity) {
     }
 
     private fun afterRecordingStops() {
-        animateCaptureButtonCorners(dp8, dp16)
+        animateCaptureButtonCorners(recording = false)
 
         mActivity.timerView.visibility = View.GONE
         mActivity.setFlipCameraIcon(R.drawable.flip_camera, R.string.flip_camera)
@@ -549,7 +558,7 @@ class VideoCapturer(private val mActivity: MainActivity) {
         // there. The non-recording third-circle click opens the gallery in every activity, so
         // open_gallery is the accurate label. Cancel/tab visibility stays guarded, as those don't
         // apply to VideoCaptureActivity.
-        mActivity.setThirdCircleIcon(R.drawable.option_circle, R.string.open_gallery)
+        mActivity.setThirdCircleIcon(R.drawable.gallery_frame, R.string.open_gallery)
 
         if (mActivity !is VideoCaptureActivity) {
             mActivity.cancelButtonView.visibility = View.VISIBLE

@@ -284,4 +284,30 @@
     <string name="night_busy">Still processing the last photo</string>
     <string name="night_failed">Photo processing failed</string>
     <string name="night_is_four_by_three">Night and PhotoFoto photos are always 4:3</string>
+
+    <!-- Camera screen, Material 3 Expressive layout -->
+    <string name="ui_help">Tips</string>
+    <string name="ui_help_title">Camera tips</string>
+    <string name="ui_help_body">• Tap the viewfinder to focus, pinch or use the lens pill to zoom.\n• Settings (bottom left): flash, timer, grid, ratio, location and the processing engines.\n• Pro (bottom right): exposure and white balance.\n• Long-press the gallery button to share the last capture.</string>
+    <string name="ui_pro_controls">Pro controls</string>
+    <string name="ui_pro_reset">Reset</string>
+    <string name="ui_close">Close</string>
+    <string name="ui_exposure">Exposure</string>
+    <string name="ui_exposure_unavailable">Exposure can\'t be adjusted on this camera</string>
+    <string name="ui_photo_mode">Photo</string>
+    <string name="ui_video_mode">Video</string>
+    <string name="ui_lens_ratio">%1$s× zoom</string>
+    <string name="ui_wb_auto">Auto</string>
+    <string name="ui_wb_daylight">Day</string>
+    <string name="ui_wb_cloudy">Cloudy</string>
+    <string name="ui_wb_fluorescent">Fluor.</string>
+    <string name="ui_wb_incandescent">Tungsten</string>
+    <string name="ui_hint_night">Night: hold the phone still during the shot</string>
+    <string name="ui_hint_photofoto">PhotoFoto: hold still while the burst is taken</string>
+    <string name="ui_hint_viewfinder">Viewfinder: frames are stacked, hold still</string>
+    <string name="ui_hint_portrait">Portrait: keep the subject in the centre</string>
+    <string name="ui_hint_hdr">HDR: hold still for the bracketed shot</string>
+    <string name="ui_hint_qr">Point the camera at a code</string>
+    <string name="ui_hint_front">Front camera</string>
+    <string name="ui_hint_back">Rear camera</string>
 </resources>

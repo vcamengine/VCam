@@ -15,4 +15,16 @@
     <color name="qr_result_background">#E1E3E5</color>
 
     <color name="red">#ff0000</color>
+
+    <!-- Camera screen neutrals (Material 3 Expressive restyle) -->
+    <color name="vcam_control_bg">#242528</color>
+    <color name="vcam_gallery_bg">#1E1F22</color>
+    <color name="vcam_sheet_bg">#F218191D</color>
+    <color name="vcam_pill_bg">#B8101012</color>
+    <color name="vcam_hint_bg">#A6000000</color>
+    <color name="vcam_record_red">#EA4335</color>
+    <color name="vcam_on_light">#111318</color>
+    <color name="vcam_shutter_ring">#59FFFFFF</color>
+    <color name="vcam_shutter_pressed">#DCDFE4</color>
+    <color name="vcam_ripple">#33FFFFFF</color>
 </resources>

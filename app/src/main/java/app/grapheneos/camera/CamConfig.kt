@@ -339,6 +339,7 @@ class CamConfig(private val mActivity: MainActivity) {
         if (it.linearZoom != 0f || it.zoomRatio != 1f) {
             mActivity.zoomBar.updateThumb()
         }
+        mActivity.syncZoomPill()
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -351,6 +352,7 @@ class CamConfig(private val mActivity: MainActivity) {
         }
 
         zoomState = zoomStateSource?.value
+        mActivity.updateZoomPill()
     }
 
     private var cameraStateSource: LiveData<CameraState>? = null
@@ -3196,6 +3198,7 @@ class CamConfig(private val mActivity: MainActivity) {
         handler.removeCallbacks(attachZoomState)
         zoomState = session.zoomState
         mActivity.zoomBar.updateThumb(false)
+        mActivity.updateZoomPill()
         mActivity.exposureBar.setExposureConfig(session.exposureState)
         mActivity.settingsDialog.torchToggle.isChecked = false
 
@@ -3245,6 +3248,7 @@ class CamConfig(private val mActivity: MainActivity) {
         session.setZoomRatio(ratio)
         zoomState = session.zoomState
         mActivity.zoomBar.updateThumb()
+        mActivity.syncZoomPill()
     }
 
     fun setLinearZoom(linearZoom: Float) {
@@ -3256,6 +3260,7 @@ class CamConfig(private val mActivity: MainActivity) {
         session.setLinearZoom(linearZoom)
         zoomState = session.zoomState
         mActivity.zoomBar.updateThumb()
+        mActivity.syncZoomPill()
     }
 
     fun setExposureIndex(index: Int) {
@@ -3551,7 +3556,11 @@ class CamConfig(private val mActivity: MainActivity) {
             if (isVideoMode) {
                 mActivity.setCaptureButtonIcon(R.drawable.recording, R.string.start_recording)
             } else {
-                mActivity.setCaptureButtonIcon(R.drawable.camera_shutter, R.string.capture)
+                mActivity.setCaptureButtonIcon(
+                    if (mode == CameraMode.NIGHT) R.drawable.camera_shutter_night
+                    else R.drawable.camera_shutter,
+                    R.string.capture
+                )
                 mActivity.micOffIcon.visibility = View.GONE
             }
         }
@@ -3573,6 +3582,8 @@ class CamConfig(private val mActivity: MainActivity) {
                 mActivity.tabLayout.goToTab(tab)
             }
         }
+
+        mActivity.onCameraModeChanged()
     }
 
     // Photo and video are both bound (combinedSession): the mode changes around the running

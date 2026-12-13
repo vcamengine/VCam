@@ -40,7 +40,6 @@ import androidx.camera.video.Quality
 import androidx.camera.video.Recorder
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import app.grapheneos.camera.CamConfig
 import app.grapheneos.camera.CameraMode
@@ -242,6 +241,7 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
                 camConfig.toggleAspectRatio()
                 updateAspectRatioToggle(camConfig.aspectRatio == AspectRatio.RATIO_16_9)
             }
+            mActivity.updateRatioBadge()
         }
 
         torchToggle = binding.torchToggleOption
@@ -657,8 +657,8 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
         )
 
-        var backgroundColor = ContextCompat.getColor(context, android.R.color.black)
-        backgroundColor = ColorUtils.setAlphaComponent(backgroundColor, 150)
+        // Material 3 Expressive sheet colour, as the Pro sheet and tips card
+        val backgroundColor = ContextCompat.getColor(context, R.color.vcam_sheet_bg)
         val settingsDialogBackgroundDrawable =
             ContextCompat.getDrawable(context, R.drawable.settings_bg)
         settingsDialogBackgroundDrawable?.setTint(backgroundColor)
@@ -1066,6 +1066,16 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
         }
 
         wasSelfIlluminationOn = camConfig.selfIlluminate
+    }
+
+    /** The top bar's ratio badge does what the panel's aspect ratio toggle does. */
+    fun toggleAspectRatioFromBadge() {
+        aRToggle.performClick()
+    }
+
+    /** Pro sheet white balance: goes through the panel's spinner, which applies it. */
+    fun selectWhiteBalance(index: Int) {
+        if (index >= 0) binding.whiteBalanceSpinner.setSelection(index)
     }
 
     private val slideDownAnimation: Animation by lazy {

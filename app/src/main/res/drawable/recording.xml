@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Record button face. VideoCapturer morphs its corners (and the button's padding) into a
+     small rounded square while recording. -->
 <shape
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
 
     <size
-        android:width="32dp"
-        android:height="32dp"/>
+        android:width="64dp"
+        android:height="64dp"/>
 
-    <corners android:radius="16dp"/>
+    <corners android:radius="32dp"/>
 
-    <solid android:color="#ff0000"/>
+    <solid android:color="@color/vcam_record_red"/>
 </shape>

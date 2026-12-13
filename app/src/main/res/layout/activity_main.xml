@@ -57,8 +57,8 @@
                     app:layout_constraintBottom_toBottomOf="@id/preview" />
 
                 <ImageView
-                    android:layout_width="84dp"
-                    android:layout_height="84dp"
+                    android:layout_width="66dp"
+                    android:layout_height="66dp"
                     android:id="@+id/focusRing"
                     android:src="@drawable/focus_ring"
                     android:visibility="invisible"
@@ -183,9 +183,445 @@
                     app:layout_constraintEnd_toEndOf="@id/preview"
                     app:layout_constraintBottom_toBottomOf="@id/preview"/>
 
+                <!-- Lens pill. MainActivity.positionZoomPill keeps it above the shutter row when the
+                     preview reaches down behind the controls (16:9). -->
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/zoom_pill"
+                    style="@style/Widget.Material3Expressive.MaterialButtonToggleGroup"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:padding="4dp"
+                    android:spacing="2dp"
+                    android:background="@drawable/zoom_pill_bg"
+                    android:visibility="gone"
+                    app:singleSelection="true"
+                    app:selectionRequired="true"
+                    app:layout_constraintBottom_toBottomOf="@id/preview"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/zoom_06"
+                        style="@style/Widget.Vcam.ZoomChip"
+                        android:tag="0.6"
+                        tools:ignore="HardcodedText"
+                        android:text=".6" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/zoom_1"
+                        style="@style/Widget.Vcam.ZoomChip"
+                        android:tag="1"
+                        tools:ignore="HardcodedText"
+                        android:text="1" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/zoom_2"
+                        style="@style/Widget.Vcam.ZoomChip"
+                        android:tag="2"
+                        tools:ignore="HardcodedText"
+                        android:text="2" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/zoom_3"
+                        style="@style/Widget.Vcam.ZoomChip"
+                        android:tag="3"
+                        tools:ignore="HardcodedText"
+                        android:text="3" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/zoom_5"
+                        style="@style/Widget.Vcam.ZoomChip"
+                        android:tag="5"
+                        tools:ignore="HardcodedText"
+                        android:text="5" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/zoom_10"
+                        style="@style/Widget.Vcam.ZoomChip"
+                        android:tag="10"
+                        tools:ignore="HardcodedText"
+                        android:text="10" />
+
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
             </androidx.constraintlayout.widget.ConstraintLayout>
 
         </FrameLayout>
+
+        <!-- Top bar: aspect ratio badge and tips, over the black band above the viewfinder. Its top
+             margin is the status bar inset (MainActivity). -->
+        <LinearLayout
+            android:id="@+id/top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/top_bar_height"
+            android:layout_alignParentTop="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="56dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ratio_badge"
+                style="@style/Widget.Material3Expressive.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:minWidth="30dp"
+                android:minHeight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="7dp"
+                android:paddingVertical="0dp"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0"
+                android:textColor="@color/vcam_on_light"
+                app:backgroundTint="@android:color/white"
+                app:cornerRadius="7dp"
+                android:contentDescription="@string/aspect_ratio"
+                android:text="@string/aspect_ratio_4_3" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/help_button"
+                style="@style/Widget.Material3Expressive.Button.IconButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="22dp"
+                app:iconTint="@android:color/white"
+                app:icon="@drawable/ic_help"
+                android:contentDescription="@string/ui_help"
+                android:tooltipText="@string/ui_help" />
+
+        </LinearLayout>
+
+        <!-- Mode hint over the top of the viewfinder -->
+        <TextView
+            android:id="@+id/mode_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/top_bar"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="12dp"
+            android:layout_marginHorizontal="24dp"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp"
+            android:background="@drawable/overlay_pill_bg"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.Vcam.Overlay"
+            android:visibility="gone"
+            android:accessibilityLiveRegion="polite" />
+
+        <!-- Tips card, opened from the top bar -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/help_card"
+            style="@style/Widget.Material3.CardView.Filled"
+            android:layout_width="260dp"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/top_bar"
+            android:layout_alignParentEnd="true"
+            android:layout_marginEnd="16dp"
+            android:layout_marginTop="4dp"
+            android:visibility="gone"
+            android:clickable="true"
+            android:focusable="false"
+            app:rippleColor="@android:color/transparent"
+            app:cardBackgroundColor="@color/vcam_sheet_bg"
+            app:cardCornerRadius="20dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="#1AFFFFFF">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="@android:color/white"
+                    android:text="@string/ui_help_title" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingMultiplier="1.15"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="#BFFFFFFF"
+                    android:text="@string/ui_help_body" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Bottom row: settings, photo/video switch, Pro. MainActivity.repositionTabLayout sets
+             its bottom margin. -->
+        <LinearLayout
+            android:id="@+id/controls_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_marginBottom="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="28dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/settings_option"
+                style="@style/Widget.Vcam.ControlButton"
+                app:icon="@drawable/ic_settings_gear"
+                android:visibility="invisible"
+                tools:visibility="visible"
+                android:contentDescription="@string/settings"
+                android:tooltipText="@string/settings" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/capture_type_toggle"
+                style="@style/Widget.Material3Expressive.MaterialButtonToggleGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="4dp"
+                android:background="@drawable/capture_type_bg"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:checkedButton="@id/photo_type_button">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/photo_type_button"
+                    style="@style/Widget.Vcam.CaptureTypeButton"
+                    app:icon="@drawable/ic_photo_camera"
+                    android:contentDescription="@string/ui_photo_mode"
+                    android:tooltipText="@string/ui_photo_mode" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/video_type_button"
+                    style="@style/Widget.Vcam.CaptureTypeButton"
+                    app:icon="@drawable/ic_videocam"
+                    android:contentDescription="@string/ui_video_mode"
+                    android:tooltipText="@string/ui_video_mode" />
+
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pro_button"
+                style="@style/Widget.Vcam.ControlButton"
+                app:icon="@drawable/ic_tune"
+                android:contentDescription="@string/ui_pro_controls"
+                android:tooltipText="@string/ui_pro_controls" />
+
+        </LinearLayout>
+
+        <app.grapheneos.camera.ui.BottomTabLayout
+            android:id="@+id/camera_mode_tabs"
+            android:layout_above="@id/controls_row"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            app:tabPaddingStart="14dp"
+            app:tabPaddingEnd="14dp"
+            app:tabRippleColor="@android:color/transparent"
+            app:tabIndicatorFullWidth="false"
+            app:tabIndicatorAnimationMode="elastic"
+            app:tabMode="auto"
+            app:tabIndicator="@drawable/mode_indicator"
+            android:overScrollMode="never"
+            app:tabIndicatorHeight="34dp"
+            app:tabTextAppearance="@style/TextAppearance.Vcam.Mode"
+            app:tabTextColor="#DCDFE4"
+            app:tabSelectedTextColor="?attr/colorOnPrimary"
+            android:background="@android:color/transparent"
+            android:layout_marginBottom="16dp" />
+
+        <LinearLayout
+            android:id="@+id/three_buttons"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:orientation="horizontal"
+            android:weightSum="3"
+            android:layout_above="@id/camera_mode_tabs"
+            android:layout_marginBottom="18dp"
+            android:visibility="invisible"
+            android:baselineAligned="false">
+
+            <!-- Gallery: squircle thumbnail. third_circle carries the clicks. -->
+            <FrameLayout
+                android:id="@+id/third_option"
+                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no">
+
+                <ImageView
+                    android:id="@+id/white_option_circle"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:src="@drawable/gallery_squircle_bg"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"/>
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/image_preview"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:src="@drawable/gallery_squircle_bg"
+                    android:layout_gravity="center"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearance="@style/ShapeAppearance.Vcam.Gallery"
+                    android:importantForAccessibility="no"/>
+
+                <ImageView
+                    android:id="@+id/third_circle"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:src="@drawable/gallery_frame"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/open_gallery"/>
+
+                <com.google.android.material.loadingindicator.LoadingIndicator
+                    android:id="@+id/preview_loading"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_gravity="center"
+                    android:visibility="gone"
+                    app:indicatorSize="30dp"
+                    app:indicatorColor="@android:color/white"/>
+
+                <ImageView
+                    android:id="@+id/play_preview"
+                    android:visibility="invisible"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/play"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/play_preview"/>
+
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="80dp"
+                android:layout_gravity="center">
+
+                <ImageButton
+                    android:id="@+id/capture_button"
+                    android:layout_width="78dp"
+                    android:layout_height="78dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/camera_shutter"
+                    android:background="@drawable/cbutton_bg"
+                    android:contentDescription="@string/capture"/>
+
+                <ImageButton
+                    android:id="@+id/confirm_button"
+                    android:visibility="invisible"
+                    android:layout_width="78dp"
+                    android:layout_height="78dp"
+                    android:layout_gravity="center"
+                    android:padding="21dp"
+                    android:src="@drawable/done"
+                    android:background="@drawable/cbutton_bg"
+                    android:contentDescription="@string/confirm"/>
+
+                <!-- Sp usage was ignore because -->
+                <TextView
+                    android:id="@+id/capture_button_text"
+                    android:layout_height="wrap_content"
+                    android:layout_width="wrap_content"
+                    android:layout_gravity="center"
+                    android:textSize="24dp"
+                    android:textStyle="bold"
+                    android:textColor="@color/vcam_on_light"
+                    tools:ignore="SpUsage"/>
+
+                <!-- Decoration drawn over the capture button, which announces the cancel itself -->
+                <ImageView
+                    android:id="@+id/capture_button_cross"
+                    android:layout_height="32dp"
+                    android:layout_width="32dp"
+                    android:src="@drawable/cancel"
+                    android:layout_gravity="center"
+                    android:visibility="invisible"
+                    android:importantForAccessibility="no"/>
+
+                <ImageView
+                    android:id="@+id/mic_off"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:src="@drawable/mic_off"
+                    android:alpha="0.8"
+                    android:visibility="gone"
+                    android:contentDescription="@string/rec_without_audio"/>
+
+            </FrameLayout>
+
+            <!-- Flip camera: squircle button -->
+            <FrameLayout
+                android:id="@+id/flip_camera_circle"
+                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_gravity="center">
+
+                <ImageView
+                    android:id="@+id/flip_camera_icon"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:src="@drawable/control_squircle"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"/>
+
+                <ImageView
+                    android:id="@+id/flip_camera_icon_content"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/flip_camera"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/flip_camera"/>
+
+                <ImageView
+                    android:id="@+id/retake_icon"
+                    android:visibility="invisible"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/retake"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/retake"/>
+
+            </FrameLayout>
+
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -226,175 +662,173 @@
 
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/three_buttons"
-            android:layout_height="wrap_content"
+        <!-- Pro controls: exposure and white balance, floating over the bottom of the viewfinder -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/pro_sheet"
+            style="@style/Widget.Material3.CardView.Filled"
             android:layout_width="match_parent"
-            android:orientation="horizontal"
-            android:weightSum="3"
-            android:layout_above="@id/camera_mode_tabs"
+            android:layout_height="wrap_content"
+            android:layout_above="@id/three_buttons"
+            android:layout_marginHorizontal="12dp"
             android:layout_marginBottom="12dp"
-            android:visibility="invisible"
-            android:baselineAligned="false">
+            android:visibility="gone"
+            android:clickable="true"
+            android:focusable="false"
+            app:rippleColor="@android:color/transparent"
+            app:cardBackgroundColor="@color/vcam_sheet_bg"
+            app:cardCornerRadius="26dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="#1AFFFFFF">
 
-            <FrameLayout
-                android:id="@+id/flip_camera_circle"
-                android:layout_weight="1"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:layout_gravity="center">
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="16dp">
 
-                <ImageView
-                    android:id="@+id/flip_camera_icon"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:src="@drawable/circle"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"/>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:src="@drawable/option_circle"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"/>
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textAppearance="@style/TextAppearance.Vcam.SheetTitle"
+                        android:text="@string/ui_pro_controls" />
 
-                <ImageView
-                    android:id="@+id/flip_camera_icon_content"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/flip_camera"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/flip_camera"/>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pro_reset"
+                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:minHeight="0dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="0dp"
+                        android:textSize="12sp"
+                        android:text="@string/ui_pro_reset" />
 
-                <ImageView
-                    android:id="@+id/retake_icon"
-                    android:visibility="invisible"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/retake"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/retake"/>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pro_close"
+                        style="@style/Widget.Material3Expressive.Button.IconButton"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_marginStart="4dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:padding="0dp"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconSize="18dp"
+                        app:iconTint="@android:color/white"
+                        app:icon="@drawable/ic_close_small"
+                        android:contentDescription="@string/ui_close" />
 
-            </FrameLayout>
+                </LinearLayout>
 
-            <FrameLayout
-                android:layout_weight="1"
-                android:layout_width="match_parent"
-                android:layout_height="84dp"
-                android:layout_gravity="center">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
 
-                <ImageButton
-                    android:id="@+id/capture_button"
-                    android:layout_width="84dp"
-                    android:layout_height="84dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/camera_shutter"
-                    android:background="@drawable/cbutton_bg"
-                    android:contentDescription="@string/capture"/>
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:textColor="#CCFFFFFF"
+                        android:text="@string/ui_exposure" />
 
-                <ImageButton
-                    android:id="@+id/confirm_button"
-                    android:visibility="invisible"
-                    android:layout_width="84dp"
-                    android:layout_height="84dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/done"
-                    android:background="@drawable/cbutton_bg"
-                    android:contentDescription="@string/confirm"/>
+                    <TextView
+                        android:id="@+id/pro_exposure_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:textColor="?attr/colorPrimary"
+                        tools:text="+0.7" />
 
-                <!-- Sp usage was ignore because -->
+                </LinearLayout>
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/pro_exposure_slider"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="-1"
+                    android:valueTo="1"
+                    android:value="0"
+                    android:stepSize="1"
+                    app:labelBehavior="gone"
+                    android:contentDescription="@string/exposure_compensation" />
+
                 <TextView
-                    android:id="@+id/capture_button_text"
-                    android:layout_height="wrap_content"
-                    android:layout_width="wrap_content"
-                    android:layout_gravity="center"
-                    android:textSize="28dp"
-                    android:textStyle="bold"
-                    android:textColor="#333"
-                    tools:ignore="SpUsage"/>
-
-                <!-- Decoration drawn over the capture button, which announces the cancel itself -->
-                <ImageView
-                    android:id="@+id/capture_button_cross"
-                    android:layout_height="36dp"
-                    android:layout_width="36dp"
-                    android:src="@drawable/cancel"
-                    android:layout_gravity="center"
-                    android:visibility="invisible"
-                    android:importantForAccessibility="no"/>
-
-                <ImageView
-                    android:id="@+id/mic_off"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:src="@drawable/mic_off"
-                    android:alpha="0.8"
-                    android:visibility="gone"
-                    android:contentDescription="@string/rec_without_audio"/>
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="#CCFFFFFF"
+                    android:text="@string/white_balance" />
 
-            </FrameLayout>
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/pro_white_balance"
+                    style="@style/Widget.Material3Expressive.MaterialButtonToggleGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:singleSelection="true"
+                    app:selectionRequired="true"
+                    app:checkedButton="@id/wb_auto">
 
-            <FrameLayout
-                android:id="@+id/third_option"
-                android:layout_weight="1"
-                android:layout_width="match_parent"
-                android:layout_height="96dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/wb_auto"
+                        style="@style/Widget.Vcam.SegmentButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/ui_wb_auto" />
 
-                <ImageView
-                    android:id="@+id/white_option_circle"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:src="@drawable/white_option_circle"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"/>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/wb_daylight"
+                        style="@style/Widget.Vcam.SegmentButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/ui_wb_daylight" />
 
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/image_preview"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:src="@drawable/circle"
-                    android:layout_gravity="center"
-                    android:scaleType="centerCrop"
-                    app:shapeAppearance="@style/ShapeAppearance.Image.PILL"
-                    android:importantForAccessibility="no"/>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/wb_cloudy"
+                        style="@style/Widget.Vcam.SegmentButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/ui_wb_cloudy" />
 
-                <ImageView
-                    android:id="@+id/third_circle"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:src="@drawable/option_circle"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/open_gallery"/>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/wb_fluorescent"
+                        style="@style/Widget.Vcam.SegmentButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/ui_wb_fluorescent" />
 
-                <ProgressBar
-                    android:indeterminateDrawable="@drawable/progress_bar_style"
-                    android:id="@+id/preview_loading"
-                    android:layout_width="96dp"
-                    android:layout_height="96dp"
-                    android:layout_gravity="center"
-                    android:visibility="gone"
-                    android:indeterminate="true"/>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/wb_incandescent"
+                        style="@style/Widget.Vcam.SegmentButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/ui_wb_incandescent" />
 
-                <ImageView
-                    android:id="@+id/play_preview"
-                    android:visibility="invisible"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/play"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/play_preview"/>
+                </com.google.android.material.button.MaterialButtonToggleGroup>
 
-            </FrameLayout>
+            </LinearLayout>
 
-        </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
             android:id="@+id/zoom_bar_panel"
@@ -485,27 +919,8 @@
 
         </LinearLayout>
 
-        <app.grapheneos.camera.ui.BottomTabLayout
-            android:id="@+id/camera_mode_tabs"
-            android:layout_alignParentBottom="true"
-            android:layout_width="match_parent"
-            android:layout_height="30dp"
-            app:tabPaddingStart="16dp"
-            app:tabPaddingEnd="16dp"
-            app:tabRippleColor="@android:color/transparent"
-            app:tabIndicatorFullWidth="false"
-            app:tabIndicatorAnimationMode="linear"
-            app:tabMode="auto"
-            app:tabIndicator="@drawable/mode_indicator"
-            android:overScrollMode="never"
-            app:tabIndicatorHeight="30dp"
-            app:tabTextColor="@android:color/white"
-            app:tabSelectedTextColor="?attr/colorOnPrimary"
-            android:background="@android:color/transparent"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="4dp" />
-
         <FrameLayout
+            android:id="@+id/cancel_frame"
             android:layout_height="26dp"
             android:layout_width="26dp"
             android:layout_marginEnd="16dp"
@@ -523,34 +938,26 @@
 
         </FrameLayout>
 
-        <ImageButton
-            android:id="@+id/settings_option"
-            android:layout_alignParentTop="true"
-            android:minWidth="48dp"
-            android:minHeight="48dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            tools:visibility="visible"
-            android:paddingHorizontal="16dp"
-            android:background="@null"
-            android:src="@drawable/settings_icon"
-            android:contentDescription="@string/settings"/>
-
+        <!-- Recording time, over the top of the viewfinder -->
         <TextView
             android:id="@+id/timer"
-            android:layout_marginEnd="12dp"
             android:layout_marginTop="12dp"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="2dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="12dp"
+            android:paddingVertical="4dp"
             android:background="@drawable/timer"
+            android:drawableStart="@drawable/rec_dot"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_below="@id/three_buttons"
+            android:layout_below="@id/top_bar"
             android:layout_centerHorizontal="true"
             android:visibility="gone"
             android:textColor="@android:color/white"
-            android:textSize="16sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.06"
+            android:textSize="13sp"
             android:text="@string/start_value_timer"/>
 
         <LinearLayout

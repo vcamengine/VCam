@@ -33,6 +33,7 @@ Read this before searching. Names only, no line numbers. In the file lists, `A/`
 | New setting | key and default in `CamConfig.SettingValues`, load in `loadSettings`; panel: `res/layout/settings.xml` + `ui/SettingsDialog.kt` (`showOnlyRelevantSettings`); full page: `res/layout/more_settings.xml` + `MoreSettings.kt` |
 | Lens and zoom | `CamConfig.toggleCameraSelector`, `ui/seekbar/ZoomBar.kt`, `util/CameraControl.kt`; burst: `NightCapturer.pickLens` |
 | Modes and tabs | `CameraMode`, `CamConfig.buildTabs`, `switchMode`, `ui/BottomTabLayout.kt` |
+| Camera screen look (M3 Expressive) | `res/layout/activity_main.xml`, `res/values/themes.xml` (`Widget.Vcam.*`), `MainActivity.setUpExpressiveControls`, `onCameraModeChanged`, `updateZoomPill`/`syncZoomPill`, `repositionTabLayout` |
 | Ultra HDR | `CamConfig.isUltraHdrSupported`, `ImageSaver.processUltraHdrExif`, `hasGainMapMarkers` |
 | HDR video | `CamConfig.isHdrVideoSupported`, `capturer/LimitedRangeHlg.kt` |
 | 60 fps, Samsung vendor tags | `util/SamsungTags.kt`, `CamConfig.isFps60Supported`, `preferSamsungVideoCamera` |

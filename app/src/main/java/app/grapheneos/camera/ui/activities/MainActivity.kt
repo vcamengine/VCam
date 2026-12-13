@@ -2,6 +2,8 @@ package app.grapheneos.camera.ui.activities
 
 import android.Manifest
 import android.animation.Animator
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.ClipData
@@ -14,8 +16,6 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.graphics.Matrix
-import android.graphics.Point
-import android.graphics.Rect
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.net.Uri
@@ -46,19 +46,20 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.animation.Animation
 import android.view.animation.LinearInterpolator
+import android.view.animation.OvershootInterpolator
 import android.view.animation.RotateAnimation
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.camera.core.AspectRatio
+import androidx.camera.core.CameraSelector
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.FocusMeteringAction
@@ -72,7 +73,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.view.marginTop
+import androidx.core.view.marginBottom
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updateMargins
 import app.grapheneos.camera.App
@@ -107,12 +108,16 @@ import app.grapheneos.camera.util.executeIfAlive
 import app.grapheneos.camera.util.resolveActivity
 import app.grapheneos.camera.util.setBlurBitmapCompat
 import com.google.android.material.color.DynamicColors
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.slider.Slider
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.tabs.TabLayout
 import com.google.zxing.BarcodeFormat
 import java.io.File
+import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -203,7 +208,7 @@ open class MainActivity : AppCompatActivity(),
     lateinit var timerView: TextView
     lateinit var thirdOption: View
     lateinit var imagePreview: ShapeableImageView
-    lateinit var previewLoader: ProgressBar
+    lateinit var previewLoader: View
     private var isZooming = false
 
     lateinit var zoomBar: ZoomBar
@@ -216,7 +221,27 @@ open class MainActivity : AppCompatActivity(),
 
     lateinit var threeButtons: LinearLayout
 
-    lateinit var settingsIcon: ImageView
+    lateinit var settingsIcon: View
+
+    // Material 3 Expressive camera screen (prototype layout): top bar, lens pill, photo/video
+    // switch, Pro sheet, tips card and mode hint
+    private lateinit var topBar: View
+    private lateinit var ratioBadge: MaterialButton
+    private lateinit var helpCard: View
+    private lateinit var modeHint: TextView
+    private lateinit var zoomPill: MaterialButtonToggleGroup
+    private lateinit var captureTypeToggle: MaterialButtonToggleGroup
+    lateinit var proButton: View
+    private lateinit var proSheet: View
+    private lateinit var proExposureSlider: Slider
+    private lateinit var proExposureValue: TextView
+    private lateinit var proWhiteBalance: MaterialButtonToggleGroup
+    private lateinit var controlsRow: View
+
+    // Set while the UI follows the camera, so the listeners don't send it back as a request
+    private var syncingControls = false
+    private val modeHintHandler = Handler(Looper.getMainLooper())
+    private val hideModeHint = Runnable { modeHint.visibility = View.GONE }
 
     private lateinit var exposurePlusIcon: ImageView
     private lateinit var exposureNegIcon: ImageView
@@ -566,6 +591,7 @@ open class MainActivity : AppCompatActivity(),
 
     /** The camera's first frame is on the screen, from CameraX or from a session of Vcam's own. */
     fun onPreviewStreaming() {
+        syncModeControls()
         hidePreviewTransition()
         cdTimer.hideRemaining()
         camConfig.reloadSettings()
@@ -678,6 +704,16 @@ open class MainActivity : AppCompatActivity(),
         // Show focus ring
         focusRing.visibility = View.VISIBLE
         focusRing.alpha = 1f
+        if (areSystemAnimationsEnabled()) {
+            ObjectAnimator.ofPropertyValuesHolder(
+                focusRing,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1.4f, 1f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.4f, 1f),
+            ).apply {
+                duration = 320
+                interpolator = OvershootInterpolator(2.2f)
+            }.start()
+        }
 
         if (areSystemAnimationsEnabled()) {
             // Animate the focus ring to disappear
@@ -1043,6 +1079,11 @@ open class MainActivity : AppCompatActivity(),
 
             it.startAnimation(rotate)
             camConfig.toggleCameraSelector()
+            showModeHint(
+                if (camConfig.lensFacing == CameraSelector.LENS_FACING_FRONT) R.string.ui_hint_front
+                else R.string.ui_hint_back,
+                1500
+            )
         }
         thirdCircle = binding.thirdCircle
         thirdCircle.setOnClickListener {
@@ -1121,35 +1162,6 @@ open class MainActivity : AppCompatActivity(),
                 settingsDialog.show()
         }
 
-        settingsIcon.viewTreeObserver.addOnGlobalLayoutListener(
-            object : ViewTreeObserver.OnGlobalLayoutListener {
-                override fun onGlobalLayout() {
-                    rootView.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                    val displayCutout = window.decorView.rootWindowInsets.displayCutout
-                    val layoutParams = (settingsIcon.layoutParams as RelativeLayout.LayoutParams)
-
-                    val rect = if (displayCutout?.boundingRects?.isNotEmpty() == true)
-                        displayCutout.boundingRects.first() else null
-
-                    val windowsSize = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        windowManager.currentWindowMetrics.bounds
-                    } else {
-                        val size = Point()
-                        // defaultDisplay isn't deprecated below API 30 as highlighted by the IDE
-                        // and this code would only execute if it is (Hint: enclosing if-block)
-                        @Suppress("DEPRECATION")
-                        windowManager.defaultDisplay.getRealSize(size)
-                        Rect(0, 0, size.x, size.y)
-                    }
-
-                    if (rect == null || rect.left <= 0 || rect.right == windowsSize.right) {
-                        layoutParams.addRule(RelativeLayout.CENTER_HORIZONTAL)
-                    } else {
-                        layoutParams.addRule(RelativeLayout.ALIGN_PARENT_LEFT)
-                    }
-                }
-            })
-
         exposurePlusIcon = binding.exposurePlusIcon
         exposureNegIcon = binding.exposureNegIcon
 
@@ -1164,6 +1176,8 @@ open class MainActivity : AppCompatActivity(),
         mainFrame = binding.mainFrame
 
         qrScanToggles = binding.qrScanToggles
+
+        setUpExpressiveControls()
 
         var isInsetSet = false
 
@@ -1186,11 +1200,14 @@ open class MainActivity : AppCompatActivity(),
             bottomNavigationBarPadding = insets.bottom
 
             if (insets.top != 0 && !isInsetSet) {
+                topBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    topMargin = insets.top
+                }
                 mainFrame.layoutParams =
                     (mainFrame.layoutParams as ViewGroup.MarginLayoutParams).let {
                         it.setMargins(
                             it.leftMargin,
-                            (8 * resources.displayMetrics.density.toInt()) + insets.top,
+                            resources.getDimensionPixelSize(R.dimen.top_bar_height) + insets.top,
                             it.rightMargin,
                             it.bottomMargin,
                         )
@@ -1306,44 +1323,35 @@ open class MainActivity : AppCompatActivity(),
 
         threeButtons.visibility = View.VISIBLE
 
-        tabLayout.viewTreeObserver.addOnPreDrawListener(
+        controlsRow.viewTreeObserver.addOnPreDrawListener(
             object : ViewTreeObserver.OnPreDrawListener {
                 override fun onPreDraw(): Boolean {
 
-                    tabLayout.viewTreeObserver
-                        .removeOnPreDrawListener(
-                            this
-                        )
+                    controlsRow.viewTreeObserver.removeOnPreDrawListener(this)
 
                     val previewHeight169 = previewContainer.width * 16 / 9
 
                     val extraHeight169 = previewContainer.height -
                             previewHeight169 -
-                            tabLayout.height -
+                            controlsRow.height -
                             10 * resources.displayMetrics.density.toInt()
 
-                    // When there's no extra space in 16:9 for even the bottom nav bar to be present without
-                    // obscuring the preview or if there's sufficient space for the entire bottom UI to exist
+                    // When there's no extra space in 16:9 for even the bottom nav bar to be present
+                    // without obscuring the preview, or if there's room for the entire bottom UI
+                    val bottomUi = threeButtons.height + threeButtons.marginBottom +
+                            tabLayout.height + tabLayout.marginBottom + controlsRow.height
                     val shouldSnapAboveBottomNav = extraHeight169 < bottomNavigationBarPadding
-                            || extraHeight169 >= (threeButtons.height + tabLayout.height + tabLayout.marginTop)
+                            || extraHeight169 >= bottomUi
 
-                    tabLayout.layoutParams =
-                        (tabLayout.layoutParams as ViewGroup.MarginLayoutParams).let {
-
-                            it.setMargins(
-                                it.leftMargin,
-                                it.topMargin,
-                                it.rightMargin,
-                                if (shouldSnapAboveBottomNav) {
-                                    bottomNavigationBarPadding
-                                } else {
-                                    extraHeight169
-                                }
-                            )
-
-                            it
+                    controlsRow.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                        bottomMargin = if (shouldSnapAboveBottomNav) {
+                            bottomNavigationBarPadding
+                        } else {
+                            extraHeight169
                         }
+                    }
 
+                    positionZoomPill()
                     return true
                 }
 
@@ -1568,6 +1576,8 @@ open class MainActivity : AppCompatActivity(),
                 return true
             }
 
+            if (closeFloatingCards()) return true
+
             if (camConfig.isQRMode)
                 return false
 
@@ -1694,6 +1704,18 @@ open class MainActivity : AppCompatActivity(),
     private lateinit var cameraControl: CameraControl
 
     companion object {
+        // Same order as R.array.white_balance_options and SettingsDialog's spinner
+        private val WHITE_BALANCE_MODES = intArrayOf(
+            android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_AUTO,
+            android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_DAYLIGHT,
+            android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_CLOUDY_DAYLIGHT,
+            android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_FLUORESCENT,
+            android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_INCANDESCENT,
+        ).toList()
+        private val WHITE_BALANCE_BUTTONS = listOf(
+            R.id.wb_auto, R.id.wb_daylight, R.id.wb_cloudy, R.id.wb_fluorescent, R.id.wb_incandescent,
+        )
+
         private const val TAG = "GOCam"
         private const val autoCenterFocusDuration = 2000L
         private val hexArray = "0123456789ABCDEF".toCharArray()
@@ -1846,6 +1868,279 @@ open class MainActivity : AppCompatActivity(),
 
     fun showMessage(@StringRes msg: Int, action: String? = null, callback: View.OnClickListener? = null) {
         showMessage(getString(msg), action, callback)
+    }
+
+    // ---- Material 3 Expressive controls -------------------------------------------------------
+
+    private fun setUpExpressiveControls() {
+        topBar = binding.topBar
+        ratioBadge = binding.ratioBadge
+        helpCard = binding.helpCard
+        modeHint = binding.modeHint
+        zoomPill = binding.zoomPill
+        captureTypeToggle = binding.captureTypeToggle
+        proButton = binding.proButton
+        proSheet = binding.proSheet
+        proExposureSlider = binding.proExposureSlider
+        proExposureValue = binding.proExposureValue
+        proWhiteBalance = binding.proWhiteBalance
+        controlsRow = binding.controlsRow
+
+        // Capture intents keep their own top-right cancel button there
+        binding.helpButton.isVisible = this !is CaptureActivity
+
+        ratioBadge.setOnClickListener {
+            resetAutoSleep()
+            settingsDialog.toggleAspectRatioFromBadge()
+            updateRatioBadge()
+        }
+
+        binding.helpButton.setOnClickListener {
+            resetAutoSleep()
+            proSheet.visibility = View.GONE
+            helpCard.visibility = if (helpCard.isVisible) View.GONE else View.VISIBLE
+        }
+
+        zoomPill.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            labelZoomChips(checkedId)
+            if (syncingControls) return@addOnButtonCheckedListener
+            resetAutoSleep()
+            val ratio = (findViewById<View>(checkedId).tag as String).toFloat()
+            val state = camConfig.zoomState ?: return@addOnButtonCheckedListener
+            camConfig.setZoomRatio(ratio.coerceIn(state.minZoomRatio, state.maxZoomRatio))
+        }
+
+        captureTypeToggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || syncingControls) return@addOnButtonCheckedListener
+            resetAutoSleep()
+            val mode = if (checkedId == R.id.video_type_button) CameraMode.VIDEO else CameraMode.CAMERA
+            val tab = tabLayout.getTabForMode(mode)
+            if (tab == null || videoCapturer.isRecording) {
+                syncCaptureTypeToggle()
+                return@addOnButtonCheckedListener
+            }
+            finalizeMode(tab)
+        }
+
+        proButton.setOnClickListener {
+            resetAutoSleep()
+            helpCard.visibility = View.GONE
+            if (proSheet.isVisible) {
+                proSheet.visibility = View.GONE
+            } else {
+                syncProSheet()
+                proSheet.visibility = View.VISIBLE
+            }
+        }
+        binding.proClose.setOnClickListener { proSheet.visibility = View.GONE }
+        binding.proReset.setOnClickListener {
+            resetAutoSleep()
+            if (proExposureSlider.isEnabled) {
+                proExposureSlider.value = 0f.coerceIn(proExposureSlider.valueFrom, proExposureSlider.valueTo)
+                setExposureFromPro(proExposureSlider.value.toInt())
+            }
+            proWhiteBalance.check(R.id.wb_auto)
+        }
+
+        proExposureSlider.addOnChangeListener { _, value, fromUser ->
+            updateExposureLabel(value.toInt())
+            if (fromUser) {
+                resetAutoSleep()
+                setExposureFromPro(value.toInt())
+            }
+        }
+
+        proWhiteBalance.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || syncingControls) return@addOnButtonCheckedListener
+            resetAutoSleep()
+            settingsDialog.selectWhiteBalance(WHITE_BALANCE_BUTTONS.indexOf(checkedId))
+        }
+
+        zoomPill.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> positionZoomPill() }
+        threeButtons.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> positionZoomPill() }
+    }
+
+    private fun setExposureFromPro(index: Int) {
+        camConfig.setExposureIndex(index)
+        // Keep the vertical exposure bar on the same index
+        exposureBar.progress = index
+    }
+
+    private fun updateExposureLabel(index: Int) {
+        val step = camConfig.camera?.cameraInfo?.exposureState?.exposureCompensationStep
+        proExposureValue.text = if (step == null || step.denominator == 0) {
+            if (index > 0) "+$index" else "$index"
+        } else {
+            String.format(Locale.ROOT, "%+.1f EV", index * step.toFloat())
+        }
+    }
+
+    // The sheet reads the camera each time it opens: the range differs per camera and mode
+    private fun syncProSheet() {
+        val min = exposureBar.min
+        val max = exposureBar.max
+        if (min < max) {
+            proExposureSlider.isEnabled = true
+            proExposureSlider.valueFrom = min.toFloat()
+            proExposureSlider.valueTo = max.toFloat()
+            proExposureSlider.value = exposureBar.progress.coerceIn(min, max).toFloat()
+            updateExposureLabel(proExposureSlider.value.toInt())
+        } else {
+            proExposureSlider.isEnabled = false
+            proExposureValue.setText(R.string.ui_exposure_unavailable)
+        }
+
+        val wbIndex = WHITE_BALANCE_MODES.indexOf(camConfig.whiteBalance).coerceAtLeast(0)
+        syncingControls = true
+        proWhiteBalance.check(WHITE_BALANCE_BUTTONS[wbIndex])
+        syncingControls = false
+    }
+
+    /** Hides the tips card and the Pro sheet. True when one of them was showing. */
+    fun closeFloatingCards(): Boolean {
+        val wasOpen = helpCard.isVisible || proSheet.isVisible
+        helpCard.visibility = View.GONE
+        proSheet.visibility = View.GONE
+        return wasOpen
+    }
+
+    fun showModeHint(@StringRes text: Int, durationMs: Long = 2600) {
+        modeHintHandler.removeCallbacks(hideModeHint)
+        if (videoCapturer.isRecording) {
+            modeHint.visibility = View.GONE
+            return
+        }
+        modeHint.setText(text)
+        modeHint.visibility = View.VISIBLE
+        modeHintHandler.postDelayed(hideModeHint, durationMs)
+    }
+
+    fun updateRatioBadge() {
+        ratioBadge.setText(
+            if (camConfig.aspectRatio == AspectRatio.RATIO_16_9) R.string.aspect_ratio_16_9
+            else R.string.aspect_ratio_4_3
+        )
+    }
+
+    private fun syncCaptureTypeToggle() {
+        captureTypeToggle.isVisible = shouldShowCameraModeTabs() &&
+                tabLayout.getTabForMode(CameraMode.VIDEO) != null
+        syncingControls = true
+        captureTypeToggle.check(
+            if (camConfig.isVideoMode) R.id.video_type_button else R.id.photo_type_button
+        )
+        syncingControls = false
+    }
+
+    // What the bottom row and the top bar show for the current mode
+    private fun syncModeControls() {
+        syncCaptureTypeToggle()
+        updateRatioBadge()
+        topBar.visibility = if (camConfig.isQRMode) View.INVISIBLE else View.VISIBLE
+    }
+
+    /** Called by [CamConfig] after the camera has switched to another mode. */
+    fun onCameraModeChanged() {
+        syncModeControls()
+        proSheet.visibility = View.GONE
+        when (camConfig.currentMode) {
+            CameraMode.NIGHT -> R.string.ui_hint_night
+            CameraMode.PHOTOFOTO -> R.string.ui_hint_photofoto
+            CameraMode.VIEWFINDER -> R.string.ui_hint_viewfinder
+            CameraMode.PORTRAIT -> R.string.ui_hint_portrait
+            CameraMode.HDR -> R.string.ui_hint_hdr
+            CameraMode.QR_SCAN -> R.string.ui_hint_qr
+            else -> null
+        }?.let { showModeHint(it) } ?: run {
+            modeHintHandler.removeCallbacks(hideModeHint)
+            modeHint.visibility = View.GONE
+        }
+    }
+
+    /**
+     * Shows the lens buttons the bound camera can reach. Called once the camera's zoom state is
+     * known, after each bind.
+     */
+    fun updateZoomPill() {
+        val state = camConfig.zoomState
+        if (state == null || camConfig.isQRMode || state.maxZoomRatio - state.minZoomRatio < 0.1f) {
+            zoomPill.visibility = View.GONE
+            return
+        }
+        var shown = 0
+        for (i in 0 until zoomPill.childCount) {
+            val chip = zoomPill.getChildAt(i)
+            val ratio = (chip.tag as String).toFloat()
+            // The ultra-wide button stands for the widest the camera goes
+            val reachable = if (ratio < 1f) state.minZoomRatio < 0.95f
+            else ratio <= state.maxZoomRatio + 0.01f
+            chip.isVisible = reachable
+            if (reachable) shown++
+        }
+        zoomPill.isVisible = shown > 1
+        syncZoomPill()
+        positionZoomPill()
+    }
+
+    /** Checks the lens button nearest to the camera's zoom ratio. */
+    fun syncZoomPill() {
+        if (!zoomPill.isVisible) return
+        val ratio = camConfig.zoomState?.zoomRatio ?: return
+        var best: View? = null
+        for (i in 0 until zoomPill.childCount) {
+            val chip = zoomPill.getChildAt(i)
+            if (!chip.isVisible) continue
+            val chipRatio = (chip.tag as String).toFloat()
+            // A button is current from its own ratio up to the next one
+            if (best == null || ratio >= chipRatio - 0.05f || chipRatio < 1f && ratio < 1f) best = chip
+        }
+        val id = best?.id ?: return
+        labelZoomChips(id, ratio)
+        if (zoomPill.checkedButtonId != id) {
+            syncingControls = true
+            zoomPill.check(id)
+            syncingControls = false
+        }
+    }
+
+    // The checked button shows the live ratio with an ×, the others their lens number
+    private fun labelZoomChips(checkedId: Int, liveRatio: Float? = null) {
+        for (i in 0 until zoomPill.childCount) {
+            val chip = zoomPill.getChildAt(i) as MaterialButton
+            val tagRatio = (chip.tag as String).toFloat()
+            val text = if (chip.id == checkedId) {
+                formatZoomRatio(liveRatio ?: tagRatio) + "×"
+            } else {
+                formatZoomRatio(tagRatio)
+            }
+            if (chip.text.toString() != text) chip.text = text
+            chip.contentDescription = getString(R.string.ui_lens_ratio, chip.tag as String)
+        }
+    }
+
+    // 0.6 -> ".6", 2.0 -> "2", 2.5 -> "2.5", 10 and up without decimals
+    private fun formatZoomRatio(ratio: Float): String {
+        val rounded = (ratio * 10).roundToInt() / 10f
+        return when {
+            rounded < 1f -> String.format(Locale.ROOT, "%.1f", rounded).removePrefix("0")
+            rounded >= 10f || rounded % 1f == 0f -> rounded.roundToInt().toString()
+            else -> String.format(Locale.ROOT, "%.1f", rounded)
+        }
+    }
+
+    // In the prototype the pill sits inside the bottom of the viewfinder. A 16:9 viewfinder
+    // reaches down behind the shutter row, so there the pill is lifted to stay above it.
+    private fun positionZoomPill() {
+        if (!this::zoomPill.isInitialized || zoomPill.height == 0 || threeButtons.height == 0) return
+        zoomPill.translationY = 0f
+        val pillLoc = IntArray(2)
+        val rowLoc = IntArray(2)
+        zoomPill.getLocationInWindow(pillLoc)
+        threeButtons.getLocationInWindow(rowLoc)
+        val limit = rowLoc[1] - 8 * resources.displayMetrics.density
+        val overlap = pillLoc[1] + zoomPill.height - limit
+        if (overlap > 0) zoomPill.translationY = -overlap
     }
 
     /**
