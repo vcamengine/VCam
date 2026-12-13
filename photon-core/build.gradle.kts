@@ -281,7 +281,7 @@ dependencies {
     implementation("com.davemorrissey.labs:subsampling-scale-image-view-androidx:3.10.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
     implementation(libs.material)
-    implementation("androidx.graphics:graphics-shapes:1.0.1")
+    implementation("androidx.graphics:graphics-shapes:1.1.0")
     implementation("androidx.dynamicanimation:dynamicanimation:1.1.0")
     implementation(libs.androidx.core.ktx)
     implementation("com.anggrayudi:storage:2.2.0")
