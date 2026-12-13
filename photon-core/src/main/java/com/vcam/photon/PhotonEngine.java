@@ -131,13 +131,16 @@ public final class PhotonEngine {
         final Bitmap viewfinder;
         // Sam Engine: the camera side's tone curve, after the viewfinder's colour
         final boolean samTone;
+        // Sam Engine 2: Vcam's own finishing of the rendered photo, after the tone curve
+        final boolean samEngine2;
         // A frame the camera developed itself just before the burst: VcamPlus takes the colour
         // matrix from it, which RAW-only results lack. May be null.
         final CaptureResult developed;
 
         public Burst(String cameraId, CameraCharacteristics characteristics, TotalCaptureResult result,
                      int rotationDegrees, Style style, List<Frame> frames, CaptureRequest request,
-                     boolean vcamPlus, Bitmap viewfinder, boolean samTone, CaptureResult developed) {
+                     boolean vcamPlus, Bitmap viewfinder, boolean samTone, boolean samEngine2,
+                     CaptureResult developed) {
             this.cameraId = cameraId;
             this.characteristics = characteristics;
             this.result = result;
@@ -148,6 +151,7 @@ public final class PhotonEngine {
             this.vcamPlus = vcamPlus;
             this.viewfinder = viewfinder;
             this.samTone = samTone;
+            this.samEngine2 = samEngine2;
             this.developed = developed;
         }
     }
@@ -156,8 +160,12 @@ public final class PhotonEngine {
     private static Bitmap viewfinderOfShot;
     // Sam Engine's tone curve for the photo being processed, or null. PROCESSING_LOCK only.
     private static SamTone toneOfShot;
+    // Whether Sam Engine 2 finishes the photo being processed. PROCESSING_LOCK only.
+    private static boolean samEngine2OfShot;
     // What the viewfinder colour match did to the last photo, or null
     private static volatile String colourReport;
+    // What Sam Engine 2 did to the last photo, or null
+    private static volatile String samEngine2Report;
 
     /** Which camera colour the photo [process] last returned was developed with, or null. */
     public static String colourSource() {
@@ -169,15 +177,21 @@ public final class PhotonEngine {
         return colourReport;
     }
 
+    /** What Sam Engine 2 did to the photo [process] last returned, or null. */
+    public static String samEngine2Report() {
+        return samEngine2Report;
+    }
+
     /**
      * Called by HDRX (patched in by PatchPhotonSources) with the rendered photo, right before it
-     * is encoded: the viewfinder's colour first, then Sam Engine's tone. A failure here only
-     * costs the photo that step.
+     * is encoded: the viewfinder's colour first, then Sam Engine's tone, then Sam Engine 2. A
+     * failure here only costs the photo that step.
      */
     public static void beforeEncode(NativeFrame rendered) {
         Bitmap viewfinder = viewfinderOfShot;
         SamTone tone = toneOfShot;
-        if (viewfinder == null && tone == null) return;
+        boolean engine2 = samEngine2OfShot;
+        if (viewfinder == null && tone == null && !engine2) return;
         ByteBuffer pixels;
         try {
             pixels = rendered.basePixels();
@@ -200,6 +214,10 @@ public final class PhotonEngine {
             } catch (RuntimeException e) {
                 Log.w(TAG, "photo kept its own tone", e);
             }
+        }
+        if (engine2) {
+            samEngine2Report = SamEngine2.process(
+                    pixels, rendered.width(), rendered.height());
         }
     }
 
@@ -544,6 +562,8 @@ public final class PhotonEngine {
             colourReport = null;
             SamsungColour.begin(burst.vcamPlus, burst.result, burst.developed);
             toneOfShot = burst.samTone ? SamTone.forSide(front) : null;
+            samEngine2OfShot = burst.samEngine2;
+            samEngine2Report = null;
 
             ArrayList<ImageFrame> frames = new ArrayList<>();
             HashMap<Long, Double> exposures = new HashMap<>();
@@ -561,6 +581,7 @@ public final class PhotonEngine {
             } finally {
                 viewfinderOfShot = null;
                 toneOfShot = null;
+                samEngine2OfShot = false;
                 for (ImageFrame frame : frames) {
                     if (frame.buffer != null) frame.close();
                 }

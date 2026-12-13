@@ -90,6 +90,7 @@ Hedef: Vcam fotoğrafı Samsung Kamera'nın renk, ton ve dokusuna yaklaşır. Ya
 - [ ] 12.4 Sahneye göre değişen kısım: beyaz dengesi (Vcam'de kalan sıcak kayma ön kamerada neredeyse tamamen, arkada ~yarı alınır) ve sahne parlaklığına göre ton (loş sahneyi Samsung loş bırakıyor)
 - [ ] 12.5 Doku: gürültü ve keskinlik Samsung'a göre (düz alanda gürültü, kenar profili)
 - [~] 12.6 HAL vendor tag'leri: VcamPlus RAW'ı kameranın beyaz dengesi ve matrisiyle işlenir (v1.27.0). v1.27.0 cihazda hiç uygulanmadı: RAW-only burst sonucunda matris birim, `transformSwIsp` Vcam'e gelmiyor. v1.27.1 matrisi burst öncesi ısınma karesinden alır (cihaz testi bekliyor)
+- [~] 12.7 Sam Engine 2: kendi C++ bitirme motorumuz (v1.31.0). "Sam Engine 2" anahtarı; `PhotonEngine.beforeEncode` son adımı. Guided filter ile taban/detay ayrımı, gölge kaldıran yumuşak eğri, highlight knee, sınırlı detay kazancı, karanlıkta kroma yumuşatma, cilt aralığında geri çekme. Dinamik aralık eklemez. Cihaz testi bekliyor
 
 ## Faz 13: Samsung işleme kütüphaneleri (kullanıcı kararı 2026-12-11)
 Samsung Kamera'nın çoklu kare, AI ISP, yerel ton ve süper çözünürlük kütüphaneleri telefonda herkese açık native kütüphane. Vcam bunları `<uses-native-library>` ile telefondan yükler; APK'ya kopyalanmaz. Arayüz belgesiz C++; her One UI güncellemesi kırabilir. Kullanıcı lisans riskini (GPLv3 uygulama + kapalı Samsung kütüphanesi) kabul etti.

@@ -2,6 +2,16 @@
 
 Vcam is a fork of GrapheneOS Camera (upstream version 95). Newest entry on top.
 
+## v1.31.0
+
+Sam Engine 2: Gece ve PhotoFoto fotoğraflarını bitiren Vcam'in kendi görüntü işleme motoru (C++).
+
+- Ayar panelinde "Sam Engine 2" anahtarı (varsayılan kapalı), yalnız Gece/PhotoFoto'da görünür. Açıkken Photon'un JPEG'e yazdığı fotoğraf HDRX render'ından sonra, VcamPlus rengi ve Sam Engine ton eğrisinden sonra `PhotonEngine.beforeEncode` içinde işlenir (`photon-core/.../SamEngine2.java`, `app/src/main/cpp/samengine2.*`, `libvcamstack`).
+- Motor fotoğrafın parlaklığını 4x küçültüp guided filter ile taban (ton) ve detay (doku) katmanlarına ayırır: taban, gölgeyi kaldıran yumuşak bir eğri ve sert kenar bırakmayan highlight knee alır; detay sınırlı bir kazançla keskinleşir. Kroma yalnız karanlıkta yumuşatılır, cilt tonu aralığında (YCbCr) renk ve detay değişimi geri çekilir, böylece yüz soluklaşmaz ya da turunculaşmaz. Motor dinamik aralık eklemez; burst'ün getirdiği aralığı korur.
+- Ön/arka, Gece/PhotoFoto ayrımı yok; vizör rengi VcamPlus açıkken eskisi gibi `ViewfinderColour`'dan gelir. Güç %60 sabit; sürüm `SamEngine2.VERSION`.
+- EXIF: Software "Vcam Sam2 1" (VcamPlus ile "VcamPlus Sam2 1"), açıklamada `SamEngine2=v1 strength 60, skin N/1000, N ms`. Log `SamEngine2`.
+- Cihazda doğrulanmadı; durak süresi ve renk cilt/ters ışık sahnelerinde ölçülecek.
+
 ## v1.30.0
 
 Gece ve PhotoFoto'da kamera açık kalır: burst Vcam'in kendi Camera2 oturumundan çekilir (11.4a).

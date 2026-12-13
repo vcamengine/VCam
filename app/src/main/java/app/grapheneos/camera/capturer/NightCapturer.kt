@@ -23,6 +23,7 @@ import androidx.camera.core.ImageCaptureException
 import app.grapheneos.camera.CameraMode
 import app.grapheneos.camera.R
 import com.vcam.photon.PhotonEngine
+import com.vcam.photon.SamEngine2
 import com.vcam.photon.SamTone
 import java.io.File
 import java.util.concurrent.Executors
@@ -107,6 +108,8 @@ class NightCapturer(private val capturer: ImageCapturer) {
         val vcamPlus: Boolean,
         // Sam Engine's tone curve on a VcamPlus photo
         val samTone: Boolean,
+        // Vcam's own finishing of the rendered photo
+        val samEngine2: Boolean,
     ) {
         // A low latency shot falls back to waiting for CameraX once
         var retried = false
@@ -231,6 +234,7 @@ class NightCapturer(private val capturer: ImageCapturer) {
                         capturer.camConfig.whiteBalance == CaptureRequest.CONTROL_AWB_MODE_AUTO,
                 vcamPlus = vcamPlus,
                 samTone = vcamPlus && capturer.camConfig.samEngine,
+                samEngine2 = capturer.camConfig.samEngine2,
             )
         } catch (e: Throwable) {
             capturer.onCaptureError(
@@ -482,8 +486,13 @@ class NightCapturer(private val capturer: ImageCapturer) {
         developed: CaptureResult?,
     ) {
         val cacheDir = File(activity.applicationContext.cacheDir, "night")
-        if (shot.vcamPlus) {
-            shot.saver.software = if (shot.samTone) "VcamPlus Sam ${SamTone.VERSION}" else "VcamPlus"
+        if (shot.vcamPlus || shot.samEngine2) {
+            shot.saver.software = when {
+                shot.samTone -> "VcamPlus Sam ${SamTone.VERSION}"
+                shot.samEngine2 && shot.vcamPlus -> "VcamPlus Sam2 ${SamEngine2.VERSION}"
+                shot.samEngine2 -> "Vcam Sam2 ${SamEngine2.VERSION}"
+                else -> "VcamPlus"
+            }
         }
         runProcessing(shot, { frames.forEach { it.release() } }) {
             check(PhotonEngine.awaitReady()) { "Vulkan pipelines are unavailable" }
@@ -494,7 +503,8 @@ class NightCapturer(private val capturer: ImageCapturer) {
                     shot.physicalId ?: shot.cameraId, shot.characteristics, result,
                     shot.rotationDegrees,
                     if (shot.style == BurstStyle.NIGHT) PhotonEngine.Style.NIGHT else PhotonEngine.Style.PHOTO,
-                    frames, whiteBalance, shot.vcamPlus, shot.viewfinder, shot.samTone, developed,
+                    frames, whiteBalance, shot.vcamPlus, shot.viewfinder, shot.samTone,
+                    shot.samEngine2, developed,
                 ),
                 File(cacheDir, "night_${System.currentTimeMillis()}"),
             )
@@ -503,6 +513,7 @@ class NightCapturer(private val capturer: ImageCapturer) {
             val notes = listOfNotNull(
                 PhotonEngine.colourSource()?.let { "Colour=$it" },
                 PhotonEngine.colourReport()?.let { "ViewfinderColour=$it" },
+                PhotonEngine.samEngine2Report()?.let { "SamEngine2=$it" },
             )
             if (notes.isNotEmpty()) shot.saver.descriptionNote = notes.joinToString("\n ")
             shot.saver.saveRenderedJpeg(bytes)
