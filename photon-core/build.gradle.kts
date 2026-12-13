@@ -284,6 +284,6 @@ dependencies {
     implementation("androidx.graphics:graphics-shapes:1.0.1")
     implementation("androidx.dynamicanimation:dynamicanimation:1.1.0")
     implementation(libs.androidx.core.ktx)
-    implementation("com.anggrayudi:storage:2.2.0")
+    implementation("com.anggrayudi:storage:3.1.0")
     implementation("me.zhanghai.android.libarchive:library:1.1.6")
 }
