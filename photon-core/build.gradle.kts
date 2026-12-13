@@ -277,7 +277,7 @@ dependencies {
     implementation("commons-io:commons-io:20030203.000550")
     implementation("com.google.code.gson:gson:2.13.2")
     implementation("androidx.navigation:navigation-fragment-ktx:2.9.7")
-    implementation("androidx.navigation:navigation-ui-ktx:2.9.7")
+    implementation("androidx.navigation:navigation-ui-ktx:2.10.2")
     implementation("com.davemorrissey.labs:subsampling-scale-image-view-androidx:3.10.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
     implementation(libs.material)
