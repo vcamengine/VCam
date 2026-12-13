@@ -94,11 +94,12 @@ Java_com_vcam_phoneepp_PhoneEpp_nativeMerge(
 JNIEXPORT jboolean JNICALL
 Java_com_vcam_phoneepp_PhoneEpp_nativeFinish(
         JNIEnv* env, jclass, jobject pixels, jint width, jint height, jint stride,
-        jint strength, jintArray report) {
+        jint strength, jboolean bgra, jintArray report) {
     phoneepp::Image image{};
     if (!imageOf(env, pixels, width, height, stride, &image)) return JNI_FALSE;
     phoneepp::Params params{};
     params.strength = strength;
+    params.bgra = bgra == JNI_TRUE;
     const phoneepp::Report r =
             phoneepp::finish(const_cast<uint8_t*>(image.pixels), width, height, stride, params);
     setReport(env, report, r);

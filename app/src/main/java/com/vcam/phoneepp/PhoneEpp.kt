@@ -66,11 +66,15 @@ object PhoneEpp {
     /** Finishes a merged photo in place. [report] as in [merge]. */
     fun finish(
         pixels: ByteBuffer, width: Int, height: Int, stride: Int,
-        strength: Int = STRENGTH, report: IntArray,
+        strength: Int = STRENGTH, bgra: Boolean = true, report: IntArray,
     ): Boolean {
         if (!loaded) return false
-        return nativeFinish(pixels, width, height, stride, strength, report)
+        return nativeFinish(pixels, width, height, stride, strength, bgra, report)
     }
+
+    /** Whether libvcamstack loaded, so the engine can run at all. */
+    val isAvailable: Boolean
+        get() = loaded
 
     private external fun nativeAlign(
         reference: ByteBuffer, referenceStride: Int,
@@ -87,6 +91,6 @@ object PhoneEpp {
 
     private external fun nativeFinish(
         pixels: ByteBuffer, width: Int, height: Int, stride: Int,
-        strength: Int, report: IntArray,
+        strength: Int, bgra: Boolean, report: IntArray,
     ): Boolean
 }

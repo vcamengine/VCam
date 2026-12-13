@@ -37,11 +37,12 @@ clang++ -std=c++17 -O2 -pthread test/test_phoneepp.cpp phoneepp.cpp -o /tmp/test
 
 ## Durum
 
-- v1.31.x: çekirdek hazır ve sentetik testte doğrulandı; Vcam kamera akışına **bağlanmadı**
-  (`PhoneEpp` yalnız çağrılabilir durumda). Bağlamak için kare kaynağı + çıktı (JPEG/DNG) ve
-  ayar anahtarı gerekir.
+- v1.32.0: uygulamada aktif. Ayar panelinde "PhoneE++" anahtarı düz fotoğraf modlarında görünür;
+  `ImageSaver` JPEG'i çözer, `PhoneEpp.finish` ile bitirir, Q95 JPEG + EXIF yazar. Gece/PhotoFoto
+  ve Vizör kendi hattında, orada devre dışı. Fotoğraf tek kare bitirilir; `merge` Vcam akışına
+  bağlı değil.
 - iOS: AVFoundation ve Metal köprüleri dosya olarak var; imzalama/derleme macOS'ta yapılır.
-- Sonraki: Vcam'de Gece/PhotoFoto'ya alternatif "PhoneE++" modu, ya da Vizör modunun çekirdeği.
+- Sonraki: burst birleştirmeyi Vcam'e bağlamak (14.2), NEON/GPU (14.4).
 
 ## Kural
 

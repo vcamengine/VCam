@@ -141,6 +141,7 @@ class CamConfig(private val mActivity: MainActivity) {
             const val VCAM_WHITE_BALANCE = "vcam_white_balance"
             const val SAM_ENGINE = "sam_engine"
             const val SAM_ENGINE2 = "sam_engine2"
+            const val PHONE_EPP = "phone_epp"
             const val SAMSUNG_TAGS = "samsung_tags"
             const val SEAMLESS_SWITCH = "seamless_switch"
             const val LOW_LIGHT_BOOST = "low_light_boost"
@@ -208,6 +209,7 @@ class CamConfig(private val mActivity: MainActivity) {
             const val VCAM_WHITE_BALANCE = false
             const val SAM_ENGINE = false
             const val SAM_ENGINE2 = false
+            const val PHONE_EPP = false
             const val SAMSUNG_TAGS = false
             const val SEAMLESS_SWITCH = false
             const val LOW_LIGHT_BOOST = false
@@ -998,6 +1000,19 @@ class CamConfig(private val mActivity: MainActivity) {
             mActivity.settingsDialog.samEngine2Toggle.isChecked = value
         }
 
+    // Camera photos are finished by PhoneE++ (engine/phoneepp), the from-scratch engine
+    var phoneEpp: Boolean
+        get() {
+            return mActivity.settingsDialog.phoneEppToggle.isChecked
+        }
+        set(value) {
+            val editor = commonPref.edit()
+            editor.putBoolean(SettingValues.Key.PHONE_EPP, value)
+            editor.apply()
+
+            mActivity.settingsDialog.phoneEppToggle.isChecked = value
+        }
+
     // Night and PhotoFoto keep the camera open in a Camera2 session of Vcam's own: see BurstSession
     var persistentSession = SettingValues.Default.PERSISTENT_SESSION
         private set
@@ -1572,6 +1587,13 @@ class CamConfig(private val mActivity: MainActivity) {
             )
         }
 
+        if (!commonPref.contains(SettingValues.Key.PHONE_EPP)) {
+            editor.putBoolean(
+                SettingValues.Key.PHONE_EPP,
+                SettingValues.Default.PHONE_EPP
+            )
+        }
+
         if (!commonPref.contains(SettingValues.Key.PERSISTENT_SESSION)) {
             editor.putBoolean(
                 SettingValues.Key.PERSISTENT_SESSION,
@@ -1690,6 +1712,11 @@ class CamConfig(private val mActivity: MainActivity) {
         samEngine2 = commonPref.getBoolean(
             SettingValues.Key.SAM_ENGINE2,
             SettingValues.Default.SAM_ENGINE2
+        )
+
+        phoneEpp = commonPref.getBoolean(
+            SettingValues.Key.PHONE_EPP,
+            SettingValues.Default.PHONE_EPP
         )
 
         photonLowLatency = commonPref.getBoolean(

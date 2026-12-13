@@ -27,6 +27,8 @@ struct Params {
     int strength = 60;
     // Alignment search radius in full resolution pixels
     int maxShift = 32;
+    // Byte order of the buffers: true BGRA (camera output), false RGBA (Android Bitmap)
+    bool bgra = true;
 };
 
 struct Report {

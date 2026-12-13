@@ -29,9 +29,11 @@ import app.grapheneos.camera.ITEM_TYPE_IMAGE
 import app.grapheneos.camera.capturer.ImageSaverException.Place
 import app.grapheneos.camera.fixExif
 import app.grapheneos.camera.util.ImageResizer
+import app.grapheneos.camera.util.PhoneEppProcessor
 import app.grapheneos.camera.util.executeIfAlive
 import app.grapheneos.camera.util.getTreeDocumentUri
 import app.grapheneos.camera.util.removePendingFlagFromUri
+import com.vcam.phoneepp.PhoneEpp
 import java.io.ByteArrayInputStream
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
@@ -215,12 +217,21 @@ class ImageSaver(
             }
         }
 
+        // PhoneE++ finishes the camera's own JPEG; a photo another engine rendered has its own
+        // pipeline already, and Ultra HDR's gain map would not survive a re-encode
+        if (!isUltraHdr && !shouldUseExifOrientation && imageCapturer.camConfig.phoneEpp) {
+            PhoneEppProcessor.finish(origJpegBytes!!, jpegQuality)?.let { result ->
+                origJpegBytes = result.jpeg
+                descriptionNote = result.note
+                software = "Vcam PhoneE++ ${PhoneEpp.VERSION}"
+            }
+        }
+
         processedJpegBytes = if (isUltraHdr) {
             processUltraHdrExif(uncroppedJpegBytes)
         } else {
             processExif(uncroppedJpegBytes)
         }
-
         val startOfWriting = timestamp()
 
         val uri = try {

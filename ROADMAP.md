@@ -100,7 +100,7 @@ Samsung Kamera'nın çoklu kare, AI ISP, yerel ton ve süper çözünürlük kü
 ## Faz 14: PhoneE++ (kullanıcı isteği 2026-12-13, "hiçbir engineyi taban almadan sıfırdan")
 Kendi başına duran motor: `engine/phoneepp/` (C++17 çekirdek + Android JNI + iOS AVFoundation/Metal köprüleri). Photon/OpenCV/Halide yok; 3 aşama: yakalama, kilitli bellek köprüsü, işlem.
 - [x] 14.1 Çekirdek: `phoneepp.cpp`. Hizalama (luma piramidi 1/8-1/1, SAD), 1-8 kareyi 2.5σ aykırı değer atarak birleştirme, bitirme (4x guided filter taban/detay, gama + 0.78 knee, sınırlı detay kazancı, karanlıkta kroma, YCbCr cilt koruması). Android JNI `app/src/main/cpp` içindeki `libvcamstack`'e eklendi, Java `com.vcam.phoneepp.PhoneEpp`. Sentetik test: 640x480 hizalama ±0, birleştirme 23 ms, bitirme 13 ms; 12 MP 3 kare: birleştirme 814 ms, bitirme 121 ms (Termux, CPU)
-- [ ] 14.2 Vcam'e bağlama: Gece/PhotoFoto'ya alternatif "PhoneE++" modu ya da Vizör modunun çekirdeği; ayar anahtarı, EXIF, JPEG/DNG çıkışı
+- [ ] 14.2 Vcam'e bağlama: v1.32.0'da "PhoneE++" anahtarı düz fotoğraf modlarında aktif (`ImageSaver`, JPEG çöz → motor → Q95 JPEG + EXIF geri). Gece/PhotoFoto ve Vizör hâlâ kendi hattında; tek kare bitiriliyor, burst birleştirme bağlanmadı. Cihaz testi bekliyor
 - [ ] 14.3 iOS: `engine/phoneepp/ios/` (AVFoundation yakalama, CVPixelBuffer köprüsü, Metal önizleme tonu). macOS/Xcode ister; burada derlenmedi
 - [ ] 14.4 NEON/GPU: birleştirme ve bitirme için intrinsics; Metal ile birleştirme
 

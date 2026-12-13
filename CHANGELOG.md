@@ -2,6 +2,17 @@
 
 Vcam is a fork of GrapheneOS Camera (upstream version 95). Newest entry on top.
 
+## v1.32.0
+
+PhoneE++ uygulamada aktif: kendi yazdığımız görüntü işleme motoru artık fotoğrafları bitiriyor.
+
+- Ayar panelinde "PhoneE++" anahtarı (varsayılan kapalı), yalnız düz fotoğraf modlarında görünür (Gece/PhotoFoto ve Vizör kendi hattını kullanır, orada gizli).
+- Açıkken CameraX'in verdiği JPEG `ImageSaver` içinde motordan geçer: bitmap'e çözülür, pikseller kilitli tamponla C++ çekirdeğe verilir (`engine/phoneepp/phoneepp.cpp`, JNI `libvcamstack`), sonuç en az Q95 JPEG'e kodlanır ve kameranın EXIF'i (yön, tarih, konum) geri yazılır. Ultra HDR çekimlerde atlanır: gain map yeniden kodlamada kaybolur.
+- Motor: 4x küçük lumada guided filter ile taban/detay ayrımı, gölge kaldıran yumuşak eğri + 0.78 highlight knee, sınırlı detay kazancı, karanlıkta kroma yumuşatma, YCbCr cilt aralığında geri çekme. 1-8 kare birleştirme ve luma piramidi hizalaması API'de hazır; bu sürümde fotoğraf tek kare olarak bitirilir.
+- EXIF Software "Vcam PhoneE++ 1", açıklamada `PhoneEpp=v1 60, skin N/1000, N ms`.
+- Cihazda doğrulanmadı; süre ve renk 12 MP'de ölçülecek. Motor çekirdeği Termux'ta test edildi (hizalama tam, bitirme 12 MP 121 ms).
+- iOS köprüleri (`engine/phoneepp/ios/`) dosya olarak duruyor; macOS/Xcode ister.
+
 ## v1.31.0
 
 Sam Engine 2: Gece ve PhotoFoto fotoğraflarını bitiren Vcam'in kendi görüntü işleme motoru (C++).

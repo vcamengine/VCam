@@ -316,6 +316,8 @@ Report finish(uint8_t* pixels, int width, int height, int stride, const Params& 
     if (strength == 0) return report;
     const auto start = std::chrono::steady_clock::now();
     const float s = strength / 100.f;
+    const int redIndex = params.bgra ? 2 : 0;
+    const int blueIndex = params.bgra ? 0 : 2;
     const int scale = 4;
 
     const int sw = (width + scale - 1) / scale;
@@ -329,7 +331,7 @@ Report finish(uint8_t* pixels, int width, int height, int stride, const Params& 
         const uint8_t* row = pixels + size_t(y) * stride;
         for (int x = 0; x < width; x++) {
             const uint8_t* p = row + size_t(x) * 4;
-            const float r = p[2], g = p[1], b = p[0];
+            const float r = p[redIndex], g = p[1], b = p[blueIndex];
             const size_t i = size_t(y / scale) * sw + x / scale;
             luma[i] += kLumaR * r + kLumaG * g + kLumaB * b;
             cb[i] += -0.168736f * r - 0.331264f * g + 0.5f * b + 128.f;
@@ -365,7 +367,7 @@ Report finish(uint8_t* pixels, int width, int height, int stride, const Params& 
             const float fy = (y + 0.5f) * sy - 0.5f;
             uint8_t* p = pixels + size_t(y) * stride;
             for (int x = 0; x < width; x++, p += 4) {
-                const float r = p[2], g = p[1], b = p[0];
+                const float r = p[redIndex], g = p[1], b = p[blueIndex];
                 const float lumaPx = kLumaR * r + kLumaG * g + kLumaB * b;
                 const float fx = (x + 0.5f) * sx - 0.5f;
                 const float basePx = sample(base, sw, sh, fx, fy);
@@ -394,10 +396,10 @@ Report finish(uint8_t* pixels, int width, int height, int stride, const Params& 
                     outCr = crPx + (sample(crBase, sw, sh, fx, fy) - crPx) * blend;
                 }
 
-                p[0] = uint8_t(clampf(outL + 1.772f * (outCb - 128.f), 0.f, 255.f));
+                p[blueIndex] = uint8_t(clampf(outL + 1.772f * (outCb - 128.f), 0.f, 255.f));
                 p[1] = uint8_t(clampf(outL - 0.344136f * (outCb - 128.f) -
                                       0.714136f * (outCr - 128.f), 0.f, 255.f));
-                p[2] = uint8_t(clampf(outL + 1.402f * (outCr - 128.f), 0.f, 255.f));
+                p[redIndex] = uint8_t(clampf(outL + 1.402f * (outCr - 128.f), 0.f, 255.f));
             }
         }
     };
